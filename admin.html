@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leeto Links | Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body style="background-color: var(--gray-light); padding: 20px; overflow: auto;">
+    <div style="max-width: 800px; margin: 0 auto; background: var(--white); padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 30px;">
+            <h2 style="font-size: 1.8rem; font-weight: 700; color: var(--black);">Admin Dashboard</h2>
+            <button class="btn btn-outline" onclick="logout()">Logout</button>
+        </div>
+        
+        <h3 style="margin-bottom: 15px; border-bottom: 2px solid var(--gray-mid); padding-bottom: 5px;">Pending Driver Applications</h3>
+        <div id="pendingDrivers" style="margin-bottom: 30px;"></div>
+
+        <h3 style="margin-bottom: 15px; border-bottom: 2px solid var(--gray-mid); padding-bottom: 5px;">Active Drivers</h3>
+        <div id="activeDrivers" style="margin-bottom: 30px;"></div>
+
+        <!-- 🆕 Desk Helpline Section -->
+        <h3 style="margin-bottom: 15px; border-bottom: 2px solid var(--blue); padding-bottom: 5px; background: linear-gradient(to right, var(--blue), transparent); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📞 Desk Helpline Requests (Offline Mode)</h3>
+        <div id="helplineRequests" style="background: var(--gray-light); padding: 20px; border-radius: 10px; margin-bottom: 30px;"></div>
+
+        <h3 style="margin-bottom: 15px; border-bottom: 2px solid var(--gray-mid); padding-bottom: 5px;">System Logs (Live Activity)</h3>
+        <div id="systemLogs" style="background: var(--gray-light); padding: 15px; border-radius: 8px; max-height: 250px; overflow-y: auto; font-family: monospace; font-size: 0.9rem;">
+            <div>[System] Admin dashboard loaded. Listening for events...</div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="shared.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

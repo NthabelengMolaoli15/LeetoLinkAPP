@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leeto Links | Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <h1 class="logo auth-logo">Leeto Links</h1>
+        <p class="text-center" style="margin-bottom: 20px;">Choose your portal</p>
+        
+        <div class="portal-buttons" id="portalSelect">
+            <button class="btn btn-primary" onclick="window.showForm('client')">Rider App</button>
+            <button class="btn btn-primary" onclick="window.showForm('driver')">Driver App</button>
+            <button class="btn btn-outline" onclick="window.showForm('admin')">Admin Portal</button>
+        </div>
+
+        <div id="authForm" style="display: none; margin-top: 20px;">
+            <h3 id="formTitle">Login</h3>
+            <input type="text" id="phone" placeholder="Phone Number" class="auth-input">
+            <input type="password" id="password" placeholder="Password" class="auth-input">
+            
+            <div id="registerFields" style="display: none;">
+                <input type="text" id="name" placeholder="Full Name" class="auth-input">
+                <label style="font-size: 0.9rem; margin-top:10px; display:block; margin-bottom: 5px;">Profile Photo:</label>
+                <input type="file" id="photo" accept="image/*" class="auth-input">
+            </div>
+
+            <button class="btn btn-primary" id="submitAuth" style="width: 100%; margin-top: 15px;">Login</button>
+            <p class="text-center" style="margin-top: 15px; cursor: pointer; color: var(--blue);" id="toggleMode">Need an account? Register</p>
+            <p class="text-center" style="margin-top: 10px; cursor: pointer; color: var(--gray-dark);" onclick="goBack()">Back</p>
+        </div>
+    </div>
+    <!-- Firebase App (the core Firebase SDK) is always required and must be listed first -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    
+    <script src="shared.js"></script>
+    <script src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Leeto Links | Driver App</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .panel { background: white; padding: 20px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .panel h4 { margin-bottom: 15px; color: var(--black); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; display: none; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 25px; border-radius: 15px; width: 90%; max-width: 400px; max-height: 80vh; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <div class="top-nav">
+        <button class="nav-btn" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+        <div class="nav-title">Driver Dashboard</div>
+        <button class="nav-btn" onclick="showProfileModal()"><i class="fa-solid fa-user"></i></button>
+    </div>
+
+    <!-- SOS Button -->
+    <button class="sos-btn" onclick="triggerSOS('Driver', driverLocation)"><i class="fa-solid fa-phone-volume"></i> SOS</button>
+
+    <!-- Bottom Controls -->
+    <div style="position: absolute; bottom: 20px; left: 20px; right: 20px; z-index: 15; display: flex; gap: 10px;">
+        <button class="btn btn-primary" id="dutyToggle" style="flex: 1;">Go Online</button>
+        <button class="btn btn-outline" onclick="showCarModal()" style="flex: 1;"><i class="fa-solid fa-car"></i> My Cars</button>
+        <button class="btn btn-outline" onclick="showHistoryModal()" style="flex: 1;"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+    </div>
+
+    <!-- Message Admin -->
+    <button class="btn btn-primary" onclick="messageAdmin()" style="position: absolute; bottom: 80px; right: 20px; z-index: 15; width: 50px; height: 50px; border-radius: 50%;"><i class="fa-solid fa-message"></i></button>
+
+    <!-- Incoming Request Modal -->
+    <div class="status-modal" id="requestModal">
+        <h2 style="margin-bottom: 10px;">New Ride Request!</h2>
+        <div style="text-align: left; background: var(--gray-light); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <p><strong>Passenger:</strong> <span id="reqName"></span></p>
+            <p><strong>Pickup:</strong> <span id="reqPickup"></span></p>
+            <p><strong>Dropoff:</strong> <span id="reqDropoff"></span></p>
+            <p><strong>Payment:</strong> <span id="reqPayment"></span></p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-outline" style="flex:1;" onclick="rejectRide()">Decline</button>
+            <button class="btn btn-success" style="flex:2;" onclick="acceptRide()">Accept Ride</button>
+        </div>
+    </div>
+
+    <!-- Active Ride Panel -->
+    <div class="bottom-sheet" id="activeRidePanel">
+        <div class="sheet-handle" style="width:40px; height:5px; background:var(--gray-mid); border-radius:5px; margin:0 auto 15px;"></div>
+        <h3 style="text-align:center; margin-bottom:10px;">Driving to Client</h3>
+        <p style="text-align:center; color: var(--gray-dark); margin-bottom: 20px;">GPS tracking active...</p>
+        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+            <button class="btn btn-primary" onclick="openChatModal()" style="flex:1;"><i class="fa-solid fa-message"></i> Chat</button>
+            <button class="btn btn-outline" onclick="shareLocation()" style="flex:1;"><i class="fa-solid fa-location-dot"></i> Share Location</button>
+        </div>
+        <button class="btn btn-danger" style="width:100%; padding: 18px; font-size: 1.2rem;" onclick="finishRide()">Complete Ride</button>
+    </div>
+
+    <!-- Car Management Modal -->
+    <div class="modal-overlay" id="carModal" onclick="if(event.target===this)hideCarModal()">
+        <div class="modal-content">
+            <h3>🚗 My Cars</h3>
+            <div id="myCars" style="margin-bottom: 15px;"></div>
+            <div style="border-top: 2px solid var(--gray-mid); padding-top: 15px;">
+                <h4 style="margin-bottom:10px;">Add Car</h4>
+                <input type="text" id="carName" placeholder="Car Name (e.g. Toyota Corolla)" class="auth-input" style="margin-bottom:8px;">
+                <input type="text" id="carPlate" placeholder="Plate Number" class="auth-input" style="margin-bottom:8px;">
+                <input type="number" id="carPrice" placeholder="Price per km (M)" class="auth-input" style="margin-bottom:8px;">
+                <input type="number" id="carSeats" placeholder="Seats" class="auth-input" style="margin-bottom:8px;">
+                <button class="btn btn-primary" onclick="addCar()" style="width:100%;">Add Car</button>
+            </div>
+            <button class="btn btn-outline" onclick="hideCarModal()" style="width:100%; margin-top:10px;">Close</button>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal-overlay" id="profileModal" onclick="if(event.target===this)hideProfileModal()">
+        <div class="modal-content">
+            <h3>👤 My Profile</h3>
+            <input type="text" id="profileName" placeholder="Full Name" class="auth-input" style="margin-bottom:10px;">
+            <input type="text" id="profilePhone" placeholder="Phone Number" class="auth-input" style="margin-bottom:10px;">
+            <button class="btn btn-primary" onclick="updateProfile()" style="width:100%; margin-bottom:10px;">Save Profile</button>
+            <button class="btn btn-outline" onclick="hideProfileModal()" style="width:100%;">Close</button>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal-overlay" id="historyModal" onclick="if(event.target===this)hideHistoryModal()">
+        <div class="modal-content">
+            <h3>📜 Ride History</h3>
+            <div id="rideHistory" style="max-height: 50vh; overflow-y: auto;"></div>
+            <button class="btn btn-outline" onclick="hideHistoryModal()" style="width:100%; margin-top:10px;">Close</button>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div class="modal-overlay" id="chatModal" onclick="if(event.target===this)hideChatModal()">
+        <div class="modal-content" style="display: flex; flex-direction: column; height: 60vh;">
+            <h3>💬 Chat</h3>
+            <div id="chatMessages" style="flex: 1; overflow-y: auto; background: var(--gray-light); padding: 10px; border-radius: 8px; margin-bottom: 10px;"></div>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="chatInput" placeholder="Type message..." class="auth-input" style="flex: 1; margin: 0;">
+                <button class="btn btn-primary" onclick="sendChatMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="shared.js"></script>
+    <script src="driver.js"></script>
+    <script>
+        window.showCarModal = () => document.getElementById('carModal').style.display = 'flex';
+        window.hideCarModal = () => document.getElementById('carModal').style.display = 'none';
+        window.showProfileModal = () => document.getElementById('profileModal').style.display = 'flex';
+        window.hideProfileModal = () => document.getElementById('profileModal').style.display = 'none';
+        window.showHistoryModal = () => document.getElementById('historyModal').style.display = 'flex';
+        window.hideHistoryModal = () => document.getElementById('historyModal').style.display = 'none';
+        window.showChatModal = () => document.getElementById('chatModal').style.display = 'flex';
+        window.hideChatModal = () => document.getElementById('chatModal').style.display = 'none';
+        window.openChatModal = () => { showChatModal(); };
+    </script>
+</body>
+</html>
